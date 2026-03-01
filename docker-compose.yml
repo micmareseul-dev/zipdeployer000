@@ -1,0 +1,79 @@
+version: '3.8'
+
+services:
+  xscore:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: xscore-demo
+    restart: unless-stopped
+    ports:
+      - "${HOST_PORT:-3356}:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      # External API (required for live data)
+      - EXTERNAL_API_URL=${EXTERNAL_API_URL:-https://bookiesapi.com/api/get.php}
+      - EXTERNAL_API_USERNAME=${EXTERNAL_API_USERNAME}
+      - EXTERNAL_API_KEY=${EXTERNAL_API_KEY}
+      - API_TIMEOUT=${API_TIMEOUT:-10000}
+      - API_RETRY_ATTEMPTS=${API_RETRY_ATTEMPTS:-3}
+      - API_RETRY_DELAY=${API_RETRY_DELAY:-1000}
+      # Polling intervals
+      - POLL_LIVE_SOCCER_INTERVAL=${POLL_LIVE_SOCCER_INTERVAL:-2000}
+      - POLL_LIVE_TENNIS_INTERVAL=${POLL_LIVE_TENNIS_INTERVAL:-2000}
+      - POLL_SCHEDULED_INTERVAL=${POLL_SCHEDULED_INTERVAL:-60000}
+      - POLL_FINISHED_INTERVAL=${POLL_FINISHED_INTERVAL:-30000}
+      - POLL_LIVE_BASKETBALL_INTERVAL=${POLL_LIVE_BASKETBALL_INTERVAL:-5000}
+      - POLL_SCHEDULED_BASKETBALL_INTERVAL=${POLL_SCHEDULED_BASKETBALL_INTERVAL:-60000}
+      - POLL_FINISHED_BASKETBALL_INTERVAL=${POLL_FINISHED_BASKETBALL_INTERVAL:-30000}
+      - POLL_LIVE_HOCKEY_INTERVAL=${POLL_LIVE_HOCKEY_INTERVAL:-5000}
+      - POLL_SCHEDULED_HOCKEY_INTERVAL=${POLL_SCHEDULED_HOCKEY_INTERVAL:-60000}
+      - POLL_FINISHED_HOCKEY_INTERVAL=${POLL_FINISHED_HOCKEY_INTERVAL:-30000}
+      # Cache
+      - CACHE_PROVIDER=memory
+      - CACHE_TTL_SEARCH=${CACHE_TTL_SEARCH:-300}
+      - CACHE_TTL_MATCH_DETAILS_LIVE=${CACHE_TTL_MATCH_DETAILS_LIVE:-10}
+      - CACHE_TTL_MATCH_DETAILS_SCHEDULED=${CACHE_TTL_MATCH_DETAILS_SCHEDULED:-60}
+      - CACHE_TTL_MATCH_DETAILS_FINISHED=${CACHE_TTL_MATCH_DETAILS_FINISHED:-300}
+      - CACHE_TTL_SQUAD_DATA=${CACHE_TTL_SQUAD_DATA:-86400}
+      - CACHE_TTL_TEAM_DETAILS=${CACHE_TTL_TEAM_DETAILS:-3600}
+      - CACHE_TTL_LEAGUE_DETAILS=${CACHE_TTL_LEAGUE_DETAILS:-3600}
+      # Auth
+      - SESSION_SECRET=${SESSION_SECRET:-demo-session-secret-change-in-prod}
+      - JWT_SECRET=${JWT_SECRET:-demo-jwt-secret-change-in-prod}
+      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-7d}
+      - SESSION_MAX_AGE=${SESSION_MAX_AGE:-604800000}
+      # CORS - allow from anywhere for demo
+      - CORS_ORIGINS=${CORS_ORIGINS:-*}
+      # Rate limiting
+      - RATE_LIMIT_WINDOW_MS=${RATE_LIMIT_WINDOW_MS:-60000}
+      - RATE_LIMIT_MAX_REQUESTS=${RATE_LIMIT_MAX_REQUESTS:-100}
+      # Logging
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      # WebSocket
+      - WS_ENABLED=true
+    volumes:
+      # Persist SQLite database
+      - xscore-data:/app/data
+      # Persist logs
+      - xscore-logs:/app/logs
+    networks:
+      - xscore-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  xscore-data:
+    name: xscore-demo-data
+  xscore-logs:
+    name: xscore-demo-logs
+
+networks:
+  xscore-network:
+    name: xscore-demo-network
+    driver: bridge

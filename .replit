@@ -1,0 +1,56 @@
+modules = ["nodejs-20", "web"]
+run = "npm run dev"
+hidden = [".config", ".git", "generated-icon.png", "node_modules", "dist"]
+
+[nix]
+channel = "stable-25_05"
+
+[deployment]
+deploymentTarget = "autoscale"
+build = ["npm", "run", "build"]
+run = ["node", "./dist/index.cjs"]
+
+[[ports]]
+localPort = 5000
+externalPort = 80
+
+[[ports]]
+localPort = 5001
+externalPort = 3000
+
+[[ports]]
+localPort = 24678
+externalPort = 3002
+
+[env]
+PORT = "5000"
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Start application"
+
+[[workflows.workflow]]
+name = "Start application"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npm run dev"
+waitForPort = 5000
+
+[agent]
+mockupState = "FULLSTACK"
+expertMode = true
+
+[userenv]
+
+[userenv.shared]
+PROXY_LIST = "http://GKnBlMtmBvOTmqcJYHUQ:t7LYvaR55yiHdVQsiQy9L3XTwxEuUdi7@185.162.130.86:10000,http://GKnBlMtmBvOTmqcJYHUQ:t7LYvaR55yiHdVQsiQy9L3XTwxEuUdi7@185.162.130.86:10001,http://GKnBlMtmBvOTmqcJYHUQ:t7LYvaR55yiHdVQsiQy9L3XTwxEuUdi7@185.162.130.86:10002,http://GKnBlMtmBvOTmqcJYHUQ:t7LYvaR55yiHdVQsiQy9L3XTwxEuUdi7@185.162.130.86:10003,http://GKnBlMtmBvOTmqcJYHUQ:t7LYvaR55yiHdVQsiQy9L3XTwxEuUdi7@185.162.130.86:10004,http://GKnBlMtmBvOTmqcJYHUQ:t7LYvaR55yiHdVQsiQy9L3XTwxEuUdi7@185.162.130.86:10005,http://GKnBlMtmBvOTmqcJYHUQ:t7LYvaR55yiHdVQsiQy9L3XTwxEuUdi7@185.162.130.86:10006,http://GKnBlMtmBvOTmqcJYHUQ:t7LYvaR55yiHdVQsiQy9L3XTwxEuUdi7@185.162.130.86:10007,http://GKnBlMtmBvOTmqcJYHUQ:t7LYvaR55yiHdVQsiQy9L3XTwxEuUdi7@185.162.130.86:10008,http://GKnBlMtmBvOTmqcJYHUQ:t7LYvaR55yiHdVQsiQy9L3XTwxEuUdi7@185.162.130.86:10009"
